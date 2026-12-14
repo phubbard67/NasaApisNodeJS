@@ -59,57 +59,74 @@ async function GetAsteroidNeoWsFeed(ApiKey)
         const body = await response.json();
         console.log("\n\n====================-------------------------------------> AsteroidNeoWs Feed API Data for the Next Seven Days>\n");
             //Read out all Near Earth Ojects found
-
             if (body) {
                 let AsteroidFeedBody = body;
 
                 if (AsteroidFeedBody.element_count) {
                     const nNumberOfNEOs = AsteroidFeedBody.element_count;
                     console.log(`   Number of Asteroids of interest in the Next 7 Days: ${nNumberOfNEOs}`);
-                    const NearEarthObjects = body.near_earth_objects;
-                    for (const date in NearEarthObjects) {
-                        if (AsteroidFeedBody.hasOwnProperty.call(NearEarthObjects, date)) {
-                            const NEOs = NearEarthObjects[date];
-                            console.log(`--------------------------------------- Asteroids for Date -> ${date}`);
-                            for (const NearEarthObject in NEOs) {
-                                if (NearEarthObjects.hasOwnProperty.call(NEOs, NearEarthObject)) {
+                    var NearEarthObjects = Object.values(body.near_earth_objects);
+                    let dates = Object.keys(body.near_earth_objects);
 
-                                    if (NEOs[NearEarthObject].is_potentially_hazardous_asteroid == true) {
-                                        console.log(`\n !!!!!!!!!!!!!!POTENTIALLY HAZARDOUS TO EARTH!!!!!!!!!!!!!!\n`);
+                    //Sort the NearEarthObjects by date, so that they are in order of the date of close approach to Earth.
+                    // I used an insertion sort algorithm here, since the number of dates is small and it is a simple algorithm to implement.
+                    const len = dates.length;
 
-                                        if (NEOs[NearEarthObject].name) {
-                                            console.log(`----- Asteroid Name: ${NEOs[NearEarthObject].name}`);
-                                        }
-                                        else {
-                                            common.PrintNoDataFoundFunc("NEO NAME");
-                                        }
+                    for (let i = 1; i < len; i++) {
+                            const dateKey = parseInt(dates[i].substring(dates[i].length - 2));
+                            const dateValue = dates[i];
+                            const asteraoidValue = NearEarthObjects[i];
 
-                                        if (NEOs[NearEarthObject].close_approach_data) {
-                                            const PotentialCloseCallDates = NEOs[NearEarthObject].close_approach_data;
-                                            if (PotentialCloseCallDates.length > 0) {
-                                                let dateBuff = PotentialCloseCallDates[0].close_approach_date;
-                                                let approchYearBuffer = dateBuff.substring(0, 4);
-                                                let intYearBuffer = parseInt(approchYearBuffer);
+                            let j = i - 1;
 
-                                                let k = 0;
-                                                while (intYearBuffer < CurrentDate.getFullYear()) {
-                                                    dateBuff = PotentialCloseCallDates[k].close_approach_date;
-                                                    approchYearBuffer = dateBuff.substring(0, 4);
-                                                    intYearBuffer = parseInt(approchYearBuffer);
-                                                    k++;
-                                                }
-                                                console.log(`----- Next Planet of Close Approach: ${PotentialCloseCallDates[k].orbiting_body}`);
-                                                console.log(`----- Time of Close Approach to ${PotentialCloseCallDates[k].orbiting_body}: ${PotentialCloseCallDates[k].close_approach_date_full}\n`);
-                                            }
-                                            console.log(` ^^^^^^^^^^^^^^POTENTIALLY HAZARDOUS TO EARTH^^^^^^^^^^^^^^\n`);
-                                        }
-                                        else {
-                                            common.PrintNoDataFoundFunc("CLOSE APPROACH DATA");
-                                        }
+                            while (j >= 0 && parseInt(dates[j].substring(dates[j].length - 2)) > dateKey) {
+                                dates[j + 1] = dates[j];
+                                NearEarthObjects[j + 1] = NearEarthObjects[j];
+                                j--;
+                            }
+                            NearEarthObjects[j + 1] = asteraoidValue;
+                            dates[j + 1] = dateValue;
+                    }
+                    
+                    let month = dates[0].substring(5, 7);
+                    console.log(`\n\n========================================-->MONTH: ${month}`);
+                    for (let i = 0; i < dates.length; ++i) {
+                        month = NearEarthObjects[i][0].close_approach_data[0].close_approach_date.substring(5, 7);
+                        
+                        if(i > 0 && month != dates[i - 1].substring(5, 7))
+                        {
+                            console.log(`\n\n========================================-->MONTH: ${month}`);
+                        }
+
+                        console.log(`--------------------------------------===================--------->NEO List for Date: -> ${NearEarthObjects[i][0].close_approach_data[0].close_approach_date}`);
+                        
+                        for(let j = 0; j < NearEarthObjects[i].length; ++j)
+                        {
+                            if(NearEarthObjects[i][j].is_potentially_hazardous_asteroid == true) {
+                                console.log(`\nvvvvvvvvvvvvvvv!!POTENTIALLY HAZARDOUS TO EARTH!!vvvvvvvvvvvvvvv`);
+
+                                console.log(`\n----->>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Asteroid Name: ${NearEarthObjects[i][j].name}`);
+                                 if(NearEarthObjects[i][j].close_approach_data && NearEarthObjects[i][j].close_approach_data.length > 0)
+                                {
+                                    for(let k = 0; k < NearEarthObjects[i][j].close_approach_data.length; ++k)
+                                    {
+                                        console.log(`----- Planet of Close Approach: ${NearEarthObjects[i][j].close_approach_data[k].orbiting_body}`);
+                                        console.log(`----- Time of Close Approach to ${NearEarthObjects[i][j].close_approach_data[k].orbiting_body}: ${NearEarthObjects[i][j].close_approach_data[k].close_approach_date_full}\n`);
                                     }
-                                    else {
-                                        console.log(`----- Asteroid Name: ${NEOs[NearEarthObject].name}`);
-                                        console.log(`--- Asteroid Potentially Hazardous: ${NEOs[NearEarthObject].is_potentially_hazardous_asteroid}\n`);
+                                }
+                                
+                                console.log(` ^^^^^^^^^^^^^^^^POTENTIALLY HAZARDOUS TO EARTH^^^^^^^^^^^^^^^^\n`);
+                            }
+                            else {
+                                console.log(`\n----->>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Asteroid Name: ${NearEarthObjects[i][j].name}`);
+                                console.log(`--- Asteroid Potentially Hazardous: ${NearEarthObjects[i][j].is_potentially_hazardous_asteroid}\n`);
+
+                                if(NearEarthObjects[i][j].close_approach_data && NearEarthObjects[i][j].close_approach_data.length > 0)
+                                {
+                                    for(let k = 0; k < NearEarthObjects[i][j].close_approach_data.length; ++k)
+                                    {
+                                        console.log(`----- Planet of Close Approach: ${NearEarthObjects[i][j].close_approach_data[k].orbiting_body}`);
+                                        console.log(`----- Time of Close Approach to ${NearEarthObjects[i][j].close_approach_data[k].orbiting_body}: ${NearEarthObjects[i][j].close_approach_data[k].close_approach_date_full}\n`);
                                     }
                                 }
                             }
