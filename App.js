@@ -102,6 +102,7 @@ const ini = require('ini');
 const common = require('./scripts/commonModule');
 const AsteroidNeoWs = require('./scripts/AsteroidNeoWs');
 const DONKI = require('./scripts/DONKI');
+const SsdCneos = require('./scripts/SsdCneos');
 const CurrentDate = new Date();
  
 //--------------------Main App Functionality 
@@ -164,6 +165,14 @@ try{
     //      cause-and-effects between space weather activities and comprehensive webservice API access to 
     //      information stored in DONKI."
     DONKI.GetDONKIDataFunc(ApiKey);
+
+    //From api.nasa.gov:
+    // "SsdCneos
+    //      The Small-Body Database (SBDB) and Close Approach Data (CAD) web services provide access to 
+    //      data on asteroids and comets. The SBDB service provides access to the orbital and physical 
+    //      parameters of all known small bodies, while the CAD service provides access to close approach 
+    //      data for all known small bodies."
+    SsdCneos.GetSsdCneosDataFunc(ApiKey);
 
     ///TODO: Started working on a GUI using HTML, CSS and W3Schools, and I created a localhost express server.
     //        Just uncomment and go to http://localhost:3000/ in any browser from the 

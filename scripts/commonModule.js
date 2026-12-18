@@ -31,7 +31,7 @@ function GetTwoDigitString(nNumberToConver)
 }
 
 function ErrorPrint(error){
-    console.log("\n         !!!!!!!!---------???? Portland... We have problem ????--------!!!!!!!!\n");
+    console.log("\n... --- ...    !!!!!!!!---------???? Portland... We have problem ????--------!!!!!!!!    ... --- ...\n");
     console.log(error);
 }
 

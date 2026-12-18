@@ -22,7 +22,7 @@
 //------        at this time, and displays some data of 
 //------        of interest. Its just a demo... for now. 
 //----------------------------------------------Global Vars
-const common = require('./commonModule');
+import { GetTwoDigitStringFunc, PrintNoDataFoundFunc, ErrorPrintFunc } from './commonModule.js';
 const CurrentDate = new Date();
 
 //---AsteroidNeoWs Vars
@@ -30,14 +30,14 @@ const DateInSevenDays = new Date();
 DateInSevenDays.setDate(CurrentDate.getDate() + 7);
 
 let nDay = CurrentDate.getDate();
-let strDay = common.GetTwoDigitStringFunc(nDay);
+let strDay = GetTwoDigitStringFunc(nDay);
 let nMonth = CurrentDate.getMonth() + 1;
-let strMonth = common.GetTwoDigitStringFunc(nMonth);
+let strMonth = GetTwoDigitStringFunc(nMonth);
 
 let nSevenDays = DateInSevenDays.getDate();
-let strSevenDays = common.GetTwoDigitStringFunc(nSevenDays);
+let strSevenDays = GetTwoDigitStringFunc(nSevenDays);
 let nMonthInSevenDays = DateInSevenDays.getMonth() + 1;
-let strMonthInSevenDays = common.GetTwoDigitStringFunc(nMonthInSevenDays);
+let strMonthInSevenDays = GetTwoDigitStringFunc(nMonthInSevenDays);
 
 const AsteroidStartDate = `${CurrentDate.getFullYear()}-${strMonth}-${strDay}`;
 const AsteroidEndDate = `${DateInSevenDays.getFullYear()}-${strMonthInSevenDays}-${strSevenDays}`;
@@ -118,7 +118,7 @@ async function GetAsteroidNeoWsFeed(ApiKey)
                         for(let j = 0; j < NearEarthObjects[i].length; ++j)
                         {
                             if(NearEarthObjects[i][j].is_potentially_hazardous_asteroid == true) {
-                                console.log(`\nvvvvvvvvvvvvvvv!!POTENTIALLY HAZARDOUS TO EARTH!!vvvvvvvvvvvvvvv`);
+                                console.log(`\n... --- ...   vvvvvvvvvvvvvvv!!POTENTIALLY HAZARDOUS TO EARTH!!vvvvvvvvvvvvvvv    ... --- ...`);
 
                                 console.log(`\n----->>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Asteroid Name: ${NearEarthObjects[i][j].name}`);
                                  if(NearEarthObjects[i][j].close_approach_data && NearEarthObjects[i][j].close_approach_data.length > 0)
@@ -130,7 +130,7 @@ async function GetAsteroidNeoWsFeed(ApiKey)
                                     }
                                 }
                                 
-                                console.log(` ^^^^^^^^^^^^^^^^POTENTIALLY HAZARDOUS TO EARTH^^^^^^^^^^^^^^^^\n`);
+                                console.log(`... --- ...     ^^^^^^^^^^^^^^^^POTENTIALLY HAZARDOUS TO EARTH^^^^^^^^^^^^^^^^    ... --- ...\n`);
                             }
                             else {
                                 console.log(`\n----->>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>Asteroid Name: ${NearEarthObjects[i][j].name}`);
@@ -149,15 +149,15 @@ async function GetAsteroidNeoWsFeed(ApiKey)
                     }
                 }
                 else {
-                    common.PrintNoDataFoundFunc("NO ELEMENT COUNT FOUND FOR ASTEROIDNEOWS FEED API");
+                    PrintNoDataFoundFunc("NO ELEMENT COUNT FOUND FOR ASTEROIDNEOWS FEED API");
                 }
             }
             else {
-                common.PrintNoDataFoundFunc("NO BODY RETURNED FOR ASTEROIDNEOWS FEED API");
+                PrintNoDataFoundFunc("NO BODY RETURNED FOR ASTEROIDNEOWS FEED API");
             }
     }
     catch (error) {
-        common.ErrorPrintFunc(error);
+        ErrorPrintFunc(error);
     }
 }
     //===End Asteroid Feed
@@ -203,7 +203,7 @@ async function GetAsteroidByDesignation(ApiKey, nDesignation)
     }
     catch (error) 
     {
-        common.ErrorPrintFunc(error);
+        ErrorPrintFunc(error);
     }
     //===End Get A Particular Asteroid
 }
@@ -234,12 +234,12 @@ async function GetAsteroidNeoWsData(ApiKey)
                         try {
                             const isHazardous = NearEarthObjects[i].is_potentially_hazardous_asteroid;
                             if (isHazardous == true) {
-                                console.log(`\n !!!!!!!!!!!!!!POTENTIALLY HAZARDOUS TO EARTH!!!!!!!!!!!!!!\n`);
+                                console.log(`\n... --- ...    vvvvvvvvvvvvvvvv!!POTENTIALLY HAZARDOUS TO EARTH!!vvvvvvvvvvvvvvvv    ... --- ...\n`);
                                 if (NearEarthObjects && NearEarthObjects[i] && NearEarthObjects.length > i && NearEarthObjects[i].name) {
                                     console.log(`----- Asteroid Name: ${NearEarthObjects[i].name}`);
                                 }
                                 else {
-                                    common.PrintNoDataFoundFunc("ASTEROID NAME");
+                                    PrintNoDataFoundFunc("ASTEROID NAME");
                                 }
 
                                 if (NearEarthObjects[i].close_approach_data && NearEarthObjects[i].close_approach_data[0].close_approach_date) {
@@ -257,15 +257,15 @@ async function GetAsteroidNeoWsData(ApiKey)
                                             j++;
                                         }
                                         else {
-                                            common.PrintNoDataFoundFunc("CLOSE APPROACH DATE")
+                                            PrintNoDataFoundFunc("CLOSE APPROACH DATE")
                                         }
                                     }
                                     console.log(`----- Next Planet of Close Approach: ${PotentialCloseCallDates[j].orbiting_body}`);
                                     console.log(`----- Date of Close Approach to ${PotentialCloseCallDates[j].orbiting_body}: ${PotentialCloseCallDates[j].close_approach_date_full}\n`);
-                                    console.log(` ^^^^^^^^^^^^^^POTENTIALLY HAZARDOUS TO EARTH^^^^^^^^^^^^^^\n`);
+                                    console.log(`... --- ...        ^^^^^^^^^^^^^^POTENTIALLY HAZARDOUS TO EARTH^^^^^^^^^^^^^^    ... --- ...\n`);
                                 }
                                 else {
-                                    common.PrintNoDataFoundFunc("CLOSE APPROACH DATA");
+                                    PrintNoDataFoundFunc("CLOSE APPROACH DATA");
                                 }
                             }
                             else {
@@ -276,21 +276,21 @@ async function GetAsteroidNeoWsData(ApiKey)
                             }
                         }
                         catch {
-                            common.PrintNoDataFoundFunc("ASTEROID HAZARD DATA");
+                            PrintNoDataFoundFunc("ASTEROID HAZARD DATA");
                         }
 
                     }
                 }
                 else {
-                    common.PrintNoDataFoundFunc("NEAR EARTH OBJECTS");
+                    PrintNoDataFoundFunc("NEAR EARTH OBJECTS");
                 }
             }
             else {
-                common.PrintNoDataFoundFunc("ASTEROIDNEOWS API DATA");
+                PrintNoDataFoundFunc("ASTEROIDNEOWS API DATA");
             }
     }
     catch (error) {
-        common.ErrorPrintFunc(error);
+        ErrorPrintFunc(error);
     }
     //===End Browse all AsteroidNeoWs Data
 }
@@ -303,9 +303,7 @@ async function GetAllAsteroidNeoWsData(ApiKey)
     await GetAsteroidNeoWsFeed(ApiKey);
 }
 
-module.exports = {
-    GetAllAsteroidNeoWsDataFunc: GetAllAsteroidNeoWsData,
-    GetAsteroidNeoWsDataFunc: GetAsteroidNeoWsData, 
-    GetAsteroidByDesignationFunc: GetAsteroidByDesignation,
-    GetAsteroidNeoWsFeedFunc: GetAsteroidNeoWsFeed
-}
+export const GetAllAsteroidNeoWsDataFunc = GetAllAsteroidNeoWsData;
+export const GetAsteroidNeoWsDataFunc = GetAsteroidNeoWsData;
+export const GetAsteroidByDesignationFunc = GetAsteroidByDesignation;
+export const GetAsteroidNeoWsFeedFunc = GetAsteroidNeoWsFeed;
